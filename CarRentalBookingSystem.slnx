@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="CarRentalBookingSystem/CarRentalBookingSystem.csproj" />
+  <Project Path="CarRentalBookingTests/CarRentalBookingTests.csproj" Id="e2119b4d-42dc-482f-9698-707e2ed950de" />
+</Solution>
