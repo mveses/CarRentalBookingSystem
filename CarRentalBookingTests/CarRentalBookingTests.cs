@@ -54,6 +54,39 @@ namespace CarRentalBookingTests
             Assert.True(firstResult.IsSuccess);
             Assert.Equal(firstResult.Value!.BookingId, secondResult.Value!.BookingId);
         }
+
+        [Fact]
+        public async Task CreateBooking_Should_Fail_When_Offer_Is_Already_Booked()
+        {
+            var offerService = new OfferService();
+            var bookingService = new BookingService(offerService);
+
+            var offer = (await offerService
+                .SearchOffers(new SearchRequest(), CancellationToken.None))
+                .First();
+
+            var firstCommand = new CreateBookingCommand
+            {
+                OfferId = offer.Id,
+                IdempotencyKey = "idempotency_key_1"
+            };
+
+            var secondCommand = new CreateBookingCommand
+            {
+                OfferId = offer.Id,
+                IdempotencyKey = "idempotency_key_2"
+            };
+
+            var firstResult = await bookingService
+                .CreateBooking(firstCommand, CancellationToken.None);
+
+            var secondResult = await bookingService
+                .CreateBooking(secondCommand, CancellationToken.None);
+
+            Assert.True(firstResult.IsSuccess);
+            Assert.False(secondResult.IsSuccess);
+            Assert.Equal("Offer is not active anymore!", secondResult.Error);
+        }
     }
 
 }

@@ -30,6 +30,9 @@
             if (offer is null)
                 return Task.FromResult(Result<BookingResult>.Failure("Offer was not found!"));
 
+            if (offer.IsBooked)
+                return Task.FromResult(Result<BookingResult>.Failure("Offer is not active anymore!"));
+
             if (DateTimeOffset.UtcNow >= offer.PriceGuaranteedUntil)
                 return Task.FromResult(Result<BookingResult>.Failure("Price guarantee has expired!"));
 
@@ -46,6 +49,8 @@
 
             _bookingsByOffer[offer.Id] = booking;
             _bookingsByIdempotencyKey[command.IdempotencyKey] = booking;
+
+            _ = _offerService.MarkAsBooked(offer.Id);
 
             return Task.FromResult(Result<BookingResult>.Success(
                 new BookingResult
